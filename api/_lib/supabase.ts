@@ -11,12 +11,18 @@ let cachedClient: SupabaseClient | null = null;
 export function getSupabaseAdmin(): SupabaseClient {
   if (cachedClient) return cachedClient;
 
-  const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url =
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL;
+
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY;
 
   if (!url || !serviceKey) {
     throw new Error(
-      'Server misconfiguration: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set.'
+      'Server misconfiguration: set SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL) and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY). Do not use a publishable/anon key for server-side voting.'
     );
   }
 
@@ -36,7 +42,10 @@ function getReceiptSecret(): string {
   if (configured && configured.length >= 16) return configured;
 
   // Deterministic server-only fallback derived from the service key if omitted
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    '';
   if (!serviceKey) {
     throw new Error('Server misconfiguration: missing secret for receipt signing.');
   }
