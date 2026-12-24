@@ -41,7 +41,7 @@ export const MOVIES: MovieOption[] = [
     title: 'AVENGERS',
     subtitle: 'INFINITY WAR',
     tag: '[Marvel Fan]',
-    poster: '/posters/infinity-war.jpg',
+    poster: '/posters/infinity-war.jpg?v=2',
     accentHex: '#A78BFA',
     secondaryHex: '#C9A227',
     glowColor: '0 22px 60px -15px rgba(99, 102, 241, 0.42), 0 0 40px -12px rgba(168, 85, 247, 0.32)',
