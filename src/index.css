@@ -133,6 +133,15 @@ body {
   );
 }
 
+/* Rich satin deep emerald green text matching dark metallic silk */
+.text-emerald-satin {
+  background: linear-gradient(120deg, #0b5d44 0%, #1c8a66 42%, #3cc497 58%, #0f6e50 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(28, 138, 102, 0.42));
+}
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *,

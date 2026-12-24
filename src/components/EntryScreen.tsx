@@ -266,7 +266,7 @@ export function EntryScreen({
           </button>
 
           <p className="mt-8 font-condensed uppercase tracking-[0.22em] text-xs sm:text-sm text-white/55 font-semibold">
-            ORGANIZED BY <span className="text-emerald-400 font-bold">CSE(AI&amp;ML)</span> BRANCH
+            ORGANIZED BY <span className="text-emerald-satin font-bold">CSE(AI&amp;ML)</span> BRANCH
           </p>
         </form>
       </div>
