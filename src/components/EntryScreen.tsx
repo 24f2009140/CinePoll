@@ -236,13 +236,7 @@ export function EntryScreen({
               <p role="alert" className="text-xs sm:text-sm text-red-400/95 font-medium">
                 {validation.messages[0]}
               </p>
-            ) : (
-              <p className="text-[11px] sm:text-xs font-mono tracking-[0.04em] text-[#989CB0]">
-                Format: <span className="text-white/75">24/25/26</span> VD{' '}
-                <span className="text-white/75">1/5</span> A{' '}
-                <span className="text-white/75">66/05/01/03/25/02</span>XX
-              </p>
-            )}
+            ) : null}
           </div>
 
           {/* CTA Button */}
