@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #08090d;
+  --bg-panel: #0e1017;
+  --text-primary: #f4f3ee;
+  --text-muted: #989cb0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  min-height: 100%;
+}
+
+/* Subtle halftone comic-book matrix overlay */
+.bg-halftone {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Subtle cinematic film grain / vignette */
+.bg-cinema-vignette {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(225, 29, 72, 0.14), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 85% 90%, rgba(217, 119, 6, 0.09), transparent 55%),
+    radial-gradient(ellipse 65% 45% at 15% 85%, rgba(99, 102, 241, 0.1), transparent 55%),
+    #08090d;
+}
+
+/* Subtle drifting ambient spotlight beams */
+@keyframes ambientDrift {
+  0%, 100% {
+    transform: translate3d(-2%, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+.ambient-beam {
+  animation: ambientDrift 16s ease-in-out infinite;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-reveal {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-reveal-delay-1 {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.animate-reveal-delay-2 {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.animate-reveal-delay-3 {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.animate-modal {
+  animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Comic-panel CTA press feedback */
+.comic-cta {
+  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.18s ease,
+              opacity 0.18s ease;
+}
+
+.comic-cta:hover:not(:disabled) {
+  transform: translate3d(-2px, -2px, 0);
+  box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.28);
+}
+
+.comic-cta:active:not(:disabled) {
+  transform: translate3d(2px, 2px, 0);
+  box-shadow: 1px 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Keep sharp cinematic poster contrast */
+.poster-img {
+  image-rendering: auto;
+  will-change: transform;
+}
+
+/* Movie card subtle diagonal comic slash sheen */
+.panel-texture {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ambient-beam {
+    animation: none !important;
+  }
+}
