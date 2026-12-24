@@ -200,10 +200,11 @@ export default function App() {
           </main>
         )}
 
-        {stage === 'results' && votedMovieId && results && (
+        {stage === 'results' && votedMovieId && results && receiptToken && (
           <ResultsSection
             votedMovieId={votedMovieId}
             rollNumber={rollNumber}
+            receiptToken={receiptToken}
             results={results}
             isAlreadyVoted={isAlreadyVoted}
             isRefreshing={isRefreshing}

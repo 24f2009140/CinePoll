@@ -134,3 +134,36 @@ export async function fetchResults(receiptToken: string): Promise<AggregateResul
 
   return data as unknown as AggregateResults;
 }
+
+export interface SuggestResponse {
+  status: 'saved' | 'already_saved';
+  message: string;
+}
+
+export async function submitMovieSuggestion(
+  receiptToken: string,
+  suggestion: string
+): Promise<SuggestResponse> {
+  const res = await fetch('/api/suggest', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${receiptToken}`,
+    },
+    body: JSON.stringify({ suggestion }),
+  });
+
+  const data = await parseJsonSafe(res);
+
+  if (!res.ok) {
+    throw new ApiError(
+      typeof data.message === 'string'
+        ? data.message
+        : `Could not save suggestion (HTTP ${res.status}).`,
+      res.status,
+      typeof data.error === 'string' ? data.error : 'SUGGEST_FAILED'
+    );
+  }
+
+  return data as unknown as SuggestResponse;
+}

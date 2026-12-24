@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Lock, RefreshCw } from 'lucide-react';
+import { Check, Loader2, Lock, RefreshCw, Send } from 'lucide-react';
 import { MOVIE_MAP, MOVIES, type MovieId } from '../data/movies';
-import type { AggregateResults } from '../lib/api';
+import { ApiError, submitMovieSuggestion, type AggregateResults } from '../lib/api';
 
 interface ResultsSectionProps {
   votedMovieId: MovieId;
   rollNumber: string;
+  receiptToken: string;
   results: AggregateResults;
   isAlreadyVoted: boolean;
   isRefreshing: boolean;
@@ -113,6 +114,7 @@ function ResultBarRow({ movie, count, percentage, isUserChoice, barsReady }: Res
 export function ResultsSection({
   votedMovieId,
   rollNumber,
+  receiptToken,
   results,
   isAlreadyVoted,
   isRefreshing,
@@ -120,6 +122,11 @@ export function ResultsSection({
   onRefresh,
 }: ResultsSectionProps) {
   const [barsReady, setBarsReady] = useState(false);
+  const [suggestion, setSuggestion] = useState('');
+  const [isSendingSuggestion, setIsSendingSuggestion] = useState(false);
+  const [suggestionMessage, setSuggestionMessage] = useState<string | null>(null);
+  const [suggestionError, setSuggestionError] = useState<string | null>(null);
+  const [suggestionSaved, setSuggestionSaved] = useState(false);
   const selectedMovie = MOVIE_MAP[votedMovieId];
   const animatedTotal = Math.round(useAnimatedNumber(results.totalVotes, 700));
 
@@ -127,6 +134,29 @@ export function ResultsSection({
     const id = window.setTimeout(() => setBarsReady(true), 80);
     return () => window.clearTimeout(id);
   }, []);
+
+  const handleSuggestionSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = suggestion.trim();
+    if (!trimmed || isSendingSuggestion || suggestionSaved) return;
+
+    setIsSendingSuggestion(true);
+    setSuggestionError(null);
+    setSuggestionMessage(null);
+
+    try {
+      const resp = await submitMovieSuggestion(receiptToken, trimmed);
+      setSuggestionSaved(true);
+      setSuggestionMessage(resp.message);
+      setSuggestion('');
+    } catch (err) {
+      setSuggestionError(
+        err instanceof ApiError ? err.message : 'Could not send suggestion. Please try again.'
+      );
+    } finally {
+      setIsSendingSuggestion(false);
+    }
+  };
 
   return (
     <section
@@ -158,6 +188,61 @@ export function ResultsSection({
             {selectedMovie.title} — {selectedMovie.subtitle}
           </span>
         </p>
+      </div>
+
+      {/* Movie suggestion box above polls */}
+      <div className="animate-reveal-delay-1 mb-9 p-4 sm:p-5 bg-[#0C0E14] border-[1.5px] border-white/15 rounded-[2px] panel-texture">
+        <label
+          htmlFor="movie-suggestion-input"
+          className="block font-condensed uppercase tracking-[0.14em] text-base sm:text-lg font-bold text-[#F4F3EE] mb-3"
+        >
+          Movie kavala mama? Ee dabba lo cheppu
+        </label>
+
+        {suggestionSaved ? (
+          <div className="flex items-center gap-2.5 py-2.5 px-3.5 bg-emerald-950/35 border border-emerald-500/45 text-emerald-300 text-sm">
+            <Check className="w-4 h-4 shrink-0" />
+            <span>{suggestionMessage ?? 'Your movie suggestion is saved.'}</span>
+          </div>
+        ) : (
+          <form onSubmit={handleSuggestionSubmit} className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="movie-suggestion-input"
+              type="text"
+              maxLength={300}
+              value={suggestion}
+              onChange={(e) => {
+                setSuggestion(e.target.value);
+                if (suggestionError) setSuggestionError(null);
+              }}
+              placeholder="Type your movie name..."
+              className="flex-1 px-3.5 py-3 bg-[#08090D] border-[1.5px] border-white/20 rounded-[2px] text-sm text-[#F4F3EE] placeholder:text-white/35 outline-none focus:border-amber-400 transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={!suggestion.trim() || isSendingSuggestion}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#F4F3EE] text-[#08090D] border-[1.5px] border-[#F4F3EE] rounded-[2px] font-display uppercase tracking-[0.1em] text-base hover:bg-amber-300 hover:border-amber-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {isSendingSuggestion ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Sending</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  <span>Send</span>
+                </>
+              )}
+            </button>
+          </form>
+        )}
+
+        {suggestionError && (
+          <p role="alert" className="mt-2 text-xs text-red-400">
+            {suggestionError}
+          </p>
+        )}
       </div>
 
       {/* Results Header */}
