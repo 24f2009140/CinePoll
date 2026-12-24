@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ConfirmModal } from './components/ConfirmModal';
 import { Countdown } from './components/Countdown';
 import { EntryScreen } from './components/EntryScreen';
@@ -12,6 +12,13 @@ import {
   submitVote,
   type AggregateResults,
 } from './lib/api';
+import {
+  clearLastVotedRoll,
+  clearVoteMarker,
+  getLastVotedRoll,
+  readVoteMarker,
+  saveVoteMarker,
+} from './lib/voteStorage';
 
 type AppStage = 'entry' | 'voting' | 'results';
 
@@ -27,6 +34,7 @@ export default function App() {
   const [expandedMovieId, setExpandedMovieId] = useState<MovieId | null>(null);
   const [pendingMovie, setPendingMovie] = useState<MovieOption | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasVoteLocked, setHasVoteLocked] = useState(false);
   const [voteError, setVoteError] = useState<string | null>(null);
 
   // Results state (only ever populated after server verifies a recorded vote)
@@ -37,21 +45,78 @@ export default function App() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
 
-  const handleEnter = async (normalizedRoll: string) => {
+  // On page refresh / browser restart, re-verify any saved localStorage vote marker with backend
+  useEffect(() => {
+    const savedRoll = getLastVotedRoll();
+    if (!savedRoll) return;
+
+    const marker = readVoteMarker(savedRoll);
+    if (!marker) {
+      clearLastVotedRoll();
+      return;
+    }
+
+    let cancelled = false;
+
+    const syncSavedVote = async () => {
+      try {
+        const status = await checkRollStatus(savedRoll);
+        if (cancelled) return;
+
+        if (status.hasVoted && status.movieId && status.receiptToken && status.results) {
+          saveVoteMarker(savedRoll, status.movieId, status.votedAt ?? marker.votedAt);
+          setRollNumber(savedRoll);
+          setVotedMovieId(status.movieId);
+          setReceiptToken(status.receiptToken);
+          setResults(status.results);
+          setIsAlreadyVoted(true);
+          setHasVoteLocked(true);
+          setStage('results');
+        } else {
+          // Stale browser marker (e.g., vote deleted by admin) — clear it so voting is allowed again
+          clearVoteMarker(savedRoll);
+        }
+      } catch {
+        // Leave user on entry screen if backend is temporarily unreachable; DB remains authoritative
+      }
+    };
+
+    void syncSavedVote();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleEnter = async (rawRoll: string) => {
+    const normalizedRoll = rawRoll.trim().toUpperCase().replace(/\s+/g, '');
+    const existingMarker = readVoteMarker(normalizedRoll);
+
     setEntryError(null);
     setIsChecking(true);
 
     try {
+      // Always verify against the authoritative Supabase backend
       const status = await checkRollStatus(normalizedRoll);
       setRollNumber(normalizedRoll);
 
       if (status.hasVoted && status.movieId && status.receiptToken && status.results) {
+        saveVoteMarker(
+          normalizedRoll,
+          status.movieId,
+          status.votedAt ?? existingMarker?.votedAt ?? new Date().toISOString()
+        );
         setVotedMovieId(status.movieId);
         setReceiptToken(status.receiptToken);
         setResults(status.results);
         setIsAlreadyVoted(true);
+        setHasVoteLocked(true);
         setStage('results');
       } else {
+        // Backend confirms no vote exists — clear any stale localStorage marker
+        if (existingMarker) {
+          clearVoteMarker(normalizedRoll);
+        }
+        setHasVoteLocked(false);
         setStage('voting');
       }
 
@@ -68,21 +133,26 @@ export default function App() {
   };
 
   const handleExpandCard = (movieId: MovieId) => {
+    if (hasVoteLocked || isSubmitting) return;
     setExpandedMovieId((prev) => (prev === movieId ? null : movieId));
   };
 
   const handleOpenConfirm = (movie: MovieOption) => {
+    if (hasVoteLocked || isSubmitting) return;
     setVoteError(null);
     setPendingMovie(movie);
   };
 
   const handleConfirmVote = async () => {
-    if (!pendingMovie || !rollNumber) return;
+    if (!pendingMovie || !rollNumber || hasVoteLocked || isSubmitting) return;
     setIsSubmitting(true);
     setVoteError(null);
 
     try {
       const response = await submitVote(rollNumber, pendingMovie.id);
+      // Persist browser marker ONLY after backend confirms successful submission
+      saveVoteMarker(rollNumber, response.movieId, response.votedAt);
+      setHasVoteLocked(true);
       setVotedMovieId(response.movieId);
       setReceiptToken(response.receiptToken);
       setResults(response.results);
@@ -93,6 +163,12 @@ export default function App() {
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.code === 'ALREADY_VOTED' && err.movieId && err.receiptToken && err.results) {
+          saveVoteMarker(
+            rollNumber,
+            err.movieId,
+            err.votedAt ?? new Date().toISOString()
+          );
+          setHasVoteLocked(true);
           setVotedMovieId(err.movieId);
           setReceiptToken(err.receiptToken);
           setResults(err.results);
@@ -193,7 +269,7 @@ export default function App() {
                   isExpanded={expandedMovieId === movie.id}
                   onExpand={handleExpandCard}
                   onVoteClick={handleOpenConfirm}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || hasVoteLocked}
                 />
               ))}
             </div>
