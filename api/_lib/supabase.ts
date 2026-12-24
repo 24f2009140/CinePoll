@@ -4,7 +4,7 @@ import {
   computePercentages,
   type AggregateResults,
   type MovieId,
-} from './validation';
+} from './validation.js';
 
 let cachedClient: SupabaseClient | null = null;
 

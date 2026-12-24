@@ -3,7 +3,7 @@ import {
   fetchAggregateResults,
   getSupabaseAdmin,
   verifyReceiptToken,
-} from './_lib/supabase';
+} from './_lib/supabase.js';
 
 function extractToken(req: VercelRequest): string {
   const auth = req.headers.authorization;

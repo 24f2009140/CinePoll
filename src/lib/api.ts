@@ -74,7 +74,7 @@ export async function checkRollStatus(rollNumber: string): Promise<CheckStatusRe
     throw new ApiError(
       typeof data.message === 'string'
         ? data.message
-        : 'Unable to verify roll number. Please try again.',
+        : `Unable to verify roll number (HTTP ${res.status}). Please try again.`,
       res.status,
       typeof data.error === 'string' ? data.error : 'REQUEST_FAILED'
     );
@@ -99,7 +99,7 @@ export async function submitVote(
     throw new ApiError(
       typeof data.message === 'string'
         ? data.message
-        : 'Vote submission failed. Please try again.',
+        : `Vote submission failed (HTTP ${res.status}). Please try again.`,
       res.status,
       typeof data.error === 'string' ? data.error : 'VOTE_FAILED',
       {

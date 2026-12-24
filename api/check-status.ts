@@ -3,12 +3,12 @@ import {
   createReceiptToken,
   fetchAggregateResults,
   getSupabaseAdmin,
-} from './_lib/supabase';
+} from './_lib/supabase.js';
 import {
   isValidMovieId,
   isValidRollNumber,
   normalizeRollNumber,
-} from './_lib/validation';
+} from './_lib/validation.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
