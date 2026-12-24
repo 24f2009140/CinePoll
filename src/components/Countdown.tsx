@@ -53,10 +53,10 @@ export function Countdown() {
     >
       <div className="border-t border-white/10 pt-10 sm:pt-12 text-center">
         <p className="font-condensed uppercase tracking-[0.28em] text-xs sm:text-sm text-[#989CB0] mb-2">
-          {timeLeft.isComplete ? 'SHOWTIME' : 'SCREENING BEGINS IN'}
+          {timeLeft.isComplete ? 'SHOWTIME' : 'FEST IN'}
         </p>
         <p className="font-condensed uppercase tracking-[0.14em] text-xs text-white/45 mb-7">
-          27 JANUARY 2027 &bull; 00:00:00 IST
+          27 JANUARY 2027
         </p>
 
         {timeLeft.isComplete ? (
