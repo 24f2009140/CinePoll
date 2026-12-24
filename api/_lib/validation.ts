@@ -1,7 +1,7 @@
 export const ALLOWED_YEARS = ['24', '25', '26'] as const;
 export const ALLOWED_SECTIONS = ['1', '5'] as const;
 export const ALLOWED_SUFFIX_PREFIXES = ['66', '05', '01', '03', '25', '02'] as const;
-export const ALLOWED_MOVIE_IDS = ['mugen_train', 'endgame', 'salaar'] as const;
+export const ALLOWED_MOVIE_IDS = ['mugen_train', 'infinity_war', 'salaar'] as const;
 
 export type MovieId = (typeof ALLOWED_MOVIE_IDS)[number];
 
@@ -28,7 +28,7 @@ export interface AggregateResults {
 }
 
 export function computePercentages(counts: Record<MovieId, number>): AggregateResults {
-  const totalVotes = counts.mugen_train + counts.endgame + counts.salaar;
+  const totalVotes = counts.mugen_train + counts.infinity_war + counts.salaar;
   const pct = (value: number) =>
     totalVotes === 0 ? 0 : Math.round((value / totalVotes) * 1000) / 10;
 
@@ -36,12 +36,12 @@ export function computePercentages(counts: Record<MovieId, number>): AggregateRe
     totalVotes,
     counts: {
       mugen_train: counts.mugen_train,
-      endgame: counts.endgame,
+      infinity_war: counts.infinity_war,
       salaar: counts.salaar,
     },
     percentages: {
       mugen_train: pct(counts.mugen_train),
-      endgame: pct(counts.endgame),
+      infinity_war: pct(counts.infinity_war),
       salaar: pct(counts.salaar),
     },
     updatedAt: new Date().toISOString(),

@@ -98,7 +98,7 @@ export function verifyReceiptToken(
 export async function fetchAggregateResults(supabase: SupabaseClient): Promise<AggregateResults> {
   const counts: Record<MovieId, number> = {
     mugen_train: 0,
-    endgame: 0,
+    infinity_war: 0,
     salaar: 0,
   };
 
@@ -115,7 +115,7 @@ export async function fetchAggregateResults(supabase: SupabaseClient): Promise<A
   }
 
   // Fallback: parallel exact head counts per movie (zero voter rows exposed)
-  const movieIds: MovieId[] = ['mugen_train', 'endgame', 'salaar'];
+  const movieIds: MovieId[] = ['mugen_train', 'infinity_war', 'salaar'];
   const countResults = await Promise.all(
     movieIds.map(async (id) => {
       const { count, error } = await supabase

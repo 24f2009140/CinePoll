@@ -14,7 +14,7 @@ A standalone, full-stack movie voting web application built with **React + Vite 
   - Invalid digits highlight their box in red with an underlined `invalid` label directly below the box.
 - **High-Resolution Movie Posters (Exact Order):**
   1. **Demon Slayer: Mugen Train** `[Otaku bolte]`
-  2. **Avengers: Endgame** `[Marvel Fan]`
+  2. **Avengers: Infinity War** `[Marvel Fan]`
   3. **Salaar: Part 1 — Ceasefire** `[TFI Bhakt]`
 - **Desktop & Mobile Interactions:** Hover lift + glow + `VOTE` reveal on desktop; tap-to-expand + `VOTE` reveal on mobile; explicit confirmation modal before locking a vote.
 - **Strict One-Vote Enforcement:**

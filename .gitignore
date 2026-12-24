@@ -12,6 +12,9 @@ dist/
 # Vercel
 .vercel/
 
+# Supabase CLI temp metadata
+supabase/.temp/
+
 # Logs & OS
 *.log
 .DS_Store

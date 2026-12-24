@@ -1,4 +1,4 @@
-export type MovieId = 'mugen_train' | 'endgame' | 'salaar';
+export type MovieId = 'mugen_train' | 'infinity_war' | 'salaar';
 
 export interface MovieOption {
   id: MovieId;
@@ -18,7 +18,7 @@ export interface MovieOption {
 /**
  * Exact display order required by user:
  * 1. Demon Slayer: Mugen Train
- * 2. Avengers: Endgame
+ * 2. Avengers: Infinity War
  * 3. Salaar
  */
 export const MOVIES: MovieOption[] = [
@@ -37,11 +37,11 @@ export const MOVIES: MovieOption[] = [
     tagColor: '#FDBA74',
   },
   {
-    id: 'endgame',
+    id: 'infinity_war',
     title: 'AVENGERS',
-    subtitle: 'ENDGAME',
+    subtitle: 'INFINITY WAR',
     tag: '[Marvel Fan]',
-    poster: '/posters/endgame.jpg',
+    poster: '/posters/infinity-war.jpg',
     accentHex: '#A78BFA',
     secondaryHex: '#C9A227',
     glowColor: '0 22px 60px -15px rgba(99, 102, 241, 0.42), 0 0 40px -12px rgba(168, 85, 247, 0.32)',
@@ -68,6 +68,6 @@ export const MOVIES: MovieOption[] = [
 
 export const MOVIE_MAP: Record<MovieId, MovieOption> = {
   mugen_train: MOVIES[0],
-  endgame: MOVIES[1],
+  infinity_war: MOVIES[1],
   salaar: MOVIES[2],
 };

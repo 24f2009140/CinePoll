@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS public.votes (
 
   -- Enforce allowed movie IDs
   CONSTRAINT votes_movie_id_allowed CHECK (
-    movie_id IN ('mugen_train', 'endgame', 'salaar')
+    movie_id IN ('mugen_train', 'infinity_war', 'salaar')
   )
 );
 
@@ -59,7 +59,7 @@ SET search_path = public
 AS $$
   SELECT m.id AS movie_id, COUNT(v.id)::BIGINT AS vote_count
   FROM (
-    VALUES ('mugen_train'::TEXT), ('endgame'::TEXT), ('salaar'::TEXT)
+    VALUES ('mugen_train'::TEXT), ('infinity_war'::TEXT), ('salaar'::TEXT)
   ) AS m(id)
   LEFT JOIN public.votes v ON v.movie_id = m.id
   GROUP BY m.id;
