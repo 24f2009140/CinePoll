@@ -2,7 +2,7 @@ export const ALLOWED_YEARS = ['24', '25', '26'] as const;
 export const ALLOWED_SECTIONS = ['1', '5'] as const;
 export const ALLOWED_SUFFIX_PREFIXES = ['66', '05', '01', '03', '25', '02'] as const;
 
-export const ROLL_NUMBER_REGEX = /^(24|25|26)VD(1|5)A(66|05|01|03|25|02)[0-9]{2}$/;
+export const ROLL_NUMBER_REGEX = /^(24|25|26)VD(1|5)A(66|05|01|03|25|02)(0[1-9]|[1-6][0-9]|7[01])$/;
 
 /**
  * Editable digit indices (7 editable boxes total):
@@ -132,15 +132,27 @@ export function validateRollDigits(digits: RollDigits): SlotValidation {
     }
   }
 
-  // Final 2 digits must be 0-9
-  if (t1 !== '' && !/^[0-9]$/.test(t1)) {
-    invalidSlots[5] = true;
-    messages.push('Last two positions must be digits (0-9).');
+  // Final 2 digits must be between 01 and 71
+  if (t1 !== '') {
+    if (!/^[0-7]$/.test(t1)) {
+      invalidSlots[5] = true;
+      messages.push('Last two digits must be between 01 and 71.');
+    }
   }
-  if (t2 !== '' && !/^[0-9]$/.test(t2)) {
-    invalidSlots[6] = true;
-    if (!messages.includes('Last two positions must be digits (0-9).')) {
-      messages.push('Last two positions must be digits (0-9).');
+  if (t2 !== '') {
+    if (!/^[0-9]$/.test(t2)) {
+      invalidSlots[6] = true;
+      if (!messages.includes('Last two digits must be between 01 and 71.')) {
+        messages.push('Last two digits must be between 01 and 71.');
+      }
+    } else if (t1 !== '') {
+      const tail = Number(`${t1}${t2}`);
+      if (tail < 1 || tail > 71) {
+        invalidSlots[6] = true;
+        if (!messages.includes('Last two digits must be between 01 and 71.')) {
+          messages.push('Last two digits must be between 01 and 71.');
+        }
+      }
     }
   }
 

@@ -5,7 +5,7 @@ export const ALLOWED_MOVIE_IDS = ['mugen_train', 'infinity_war', 'salaar'] as co
 
 export type MovieId = (typeof ALLOWED_MOVIE_IDS)[number];
 
-export const ROLL_NUMBER_REGEX = /^(24|25|26)VD(1|5)A(66|05|01|03|25|02)[0-9]{2}$/;
+export const ROLL_NUMBER_REGEX = /^(24|25|26)VD(1|5)A(66|05|01|03|25|02)(0[1-9]|[1-6][0-9]|7[01])$/;
 
 export function normalizeRollNumber(input: unknown): string {
   if (typeof input !== 'string') return '';

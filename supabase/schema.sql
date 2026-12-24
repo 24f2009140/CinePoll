@@ -17,9 +17,9 @@ CREATE TABLE IF NOT EXISTS public.votes (
   CONSTRAINT votes_roll_number_unique UNIQUE (roll_number),
 
   -- Enforce normalized uppercase format matching frontend + API rules:
-  -- YY (24|25|26) + VD + S (1|5) + A + Prefix (66|05|01|03|25|02) + 2 digits
+  -- YY (24|25|26) + VD + S (1|5) + A + Prefix (66|05|01|03|25|02) + 01-71
   CONSTRAINT votes_roll_number_format CHECK (
-    roll_number ~ '^(24|25|26)VD(1|5)A(66|05|01|03|25|02)[0-9]{2}$'
+    roll_number ~ '^(24|25|26)VD(1|5)A(66|05|01|03|25|02)(0[1-9]|[1-6][0-9]|7[01])$'
   ),
 
   -- Enforce allowed movie IDs
